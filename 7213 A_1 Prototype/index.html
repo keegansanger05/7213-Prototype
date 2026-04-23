@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOI-OHOMAI HUB</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --teal: #1a7f7a;
+    --orange: #e8752a;
+    --green: #4caf7d;
+    --red: #e84c4c;
+    --blue: #3a7bd5;
+    --gold: #e8a91e;
+    --dark: #1e2530;
+    --muted: #8a92a0;
+    --border: #e2e6ec;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--dark);
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark);
+    letter-spacing: -0.02em;
+  }
+
+  .logo-hub {
+    background: var(--teal);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+
+  /* SEARCH BAR */
+  .search-wrap {
+    flex: 1;
+    max-width: 420px;
+    margin: 0 28px;
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 9px 16px 9px 40px;
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    background: var(--bg);
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-wrap input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(26,127,122,0.12);
+    background: white;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  /* TABS */
+  .tabs-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 24px;
+    gap: 2px;
+    overflow-x: auto;
+  }
+
+  .tabs-bar::-webkit-scrollbar { display: none; }
+
+  .tab {
+    padding: 12px 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    user-select: none;
+  }
+
+  .tab:hover { color: var(--dark); }
+
+  .tab.active {
+    color: var(--teal);
+    border-bottom-color: var(--teal);
+    font-weight: 600;
+  }
+
+  /* MAIN CONTENT */
+  .content {
+    padding: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    margin-top: 4px;
+  }
+
+  .tile {
+    border-radius: 14px;
+    padding: 22px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    min-height: 110px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+
+  .tile:active { transform: translateY(-1px); }
+
+  .tile-icon { font-size: 1.6rem; line-height: 1; }
+
+  .tile-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: white;
+    line-height: 1.2;
+    opacity: 0.95;
+  }
+
+  /* Color variants */
+  .tile-teal   { background: var(--teal); }
+  .tile-orange { background: var(--orange); }
+  .tile-green  { background: var(--green); }
+  .tile-red    { background: var(--red); }
+  .tile-blue   { background: var(--blue); }
+  .tile-gold   { background: var(--gold); }
+  .tile-dark   { background: var(--dark); }
+  .tile-slate  { background: #4a5568; }
+  .tile-purple { background: #7c5cbf; }
+  .tile-sos    { background: var(--red); border: 2.5px solid rgba(255,255,255,0.3); }
+
+  /* BANNER */
+  .banner {
+    background: linear-gradient(120deg, #1a7f7a 0%, #3a7bd5 100%);
+    border-radius: 16px;
+    padding: 20px 24px;
+    color: white;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .banner h2 { font-size: 1.1rem; font-weight: 700; }
+  .banner p  { font-size: 0.82rem; opacity: 0.85; margin-top: 4px; }
+  .banner-icon { font-size: 2.4rem; flex-shrink: 0; }
+
+  /* Section label */
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 10px;
+  }
+
+  /* Badge */
+  .badge {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: #ff3b30;
+    color: white;
+    font-size: 0.6rem;
+    font-weight: 700;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Wide tile */
+  .tile-wide {
+    grid-column: span 2;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 18px 20px;
+    gap: 14px;
+    min-height: 80px;
+  }
+
+  .tile-wide .tile-icon { font-size: 1.4rem; }
+  .tile-wide .tile-text { text-align: left; }
+  .tile-wide .tile-sub  { font-size: 0.7rem; opacity: 0.75; margin-top: 2px; color: white; }
+
+  /* Smart search sidebar links */
+  .sp-link {
+    padding: 7px 4px;
+    font-size: 0.85rem;
+    color: #1e2530;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sp-link:hover { background: #f0faf4; color: #2d9e5f; padding-left: 8px; }
+
+  /* ── RESPONSIVE ─────────────────────────────────────── */
+
+  /* Tablet: ≤ 768px */
+  @media (max-width: 768px) {
+    .header { padding: 0 14px; height: 52px; }
+    .logo { font-size: 0.9rem; }
+    .logo-hub { display: none; }
+    .search-wrap { margin: 0 10px; }
+    .search-wrap input { font-size: 0.82rem; padding: 8px 12px 8px 34px; }
+    .avatar { width: 30px; height: 30px; font-size: 0.72rem; }
+
+    .tabs-bar { padding: 0 10px; }
+    .tab { padding: 10px 12px; font-size: 0.78rem; }
+
+    .content { padding: 14px; }
+
+    .grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+    .tile { min-height: 90px; padding: 16px 10px 12px; }
+    .tile-icon { font-size: 1.3rem; }
+    .tile-label { font-size: 0.72rem; }
+
+    .banner { padding: 14px 16px; }
+    .banner h2 { font-size: 0.95rem; }
+    .banner p { font-size: 0.76rem; }
+    .banner-icon { font-size: 1.8rem; }
+
+    /* Search overlay: stack vertically */
+    #search-overlay > div { flex-direction: column; gap: 12px; }
+    #search-overlay > div > div:first-child { width: 100% !important; }
+  }
+
+  /* Mobile: ≤ 520px */
+  @media (max-width: 520px) {
+    .logo span:first-child { display: none; }
+    .search-wrap { margin: 0 8px; }
+
+    .tab { padding: 9px 10px; font-size: 0.72rem; }
+
+    .grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tile { min-height: 80px; padding: 12px 6px 10px; gap: 6px; }
+    .tile-icon { font-size: 1.1rem; }
+    .tile-label { font-size: 0.66rem; }
+    .tile-wide { grid-column: span 3; }
+
+    .banner { flex-direction: column; text-align: center; gap: 8px; }
+    .banner-icon { display: none; }
+
+    /* Search overlay: full screen */
+    #search-overlay {
+      padding: 0 !important;
+      top: 52px !important;
+    }
+    #search-overlay > div {
+      flex-direction: column !important;
+      gap: 0 !important;
+      height: 100%;
+      border-radius: 0;
+    }
+    #search-overlay > div > div:first-child {
+      width: 100% !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    #search-overlay > div > div:last-child {
+      flex: 1;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      max-height: none !important;
+    }
+
+    /* Mobile phone overlay: full screen on small devices */
+    #mobile-overlay { align-items: stretch !important; justify-content: flex-start !important; padding: 0 !important; background: #f4f5f7 !important; }
+    #mobile-overlay > button { border-radius: 0 !important; width: 100% !important; border-bottom: 1px solid #eee !important; }
+    #mobile-overlay > div { width: 100% !important; height: auto !important; flex: 1 !important; border-radius: 0 !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo" onclick="goHome()" style="cursor:pointer;" title="Go to Home">
+    TOI-OHOMAI <span class="logo-hub">HUB</span>
+  </div>
+
+  <div class="search-wrap">
+    <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="text" placeholder="Search the hub…" id="mainSearch" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter') triggerSmartSearch(this.value)" />
+  </div>
+
+  <div class="header-actions">
+    <div class="avatar">AK</div>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs-bar">
+  <div class="tab active"  id="tab-home"     onclick="goHome()">🏠 Home</div>
+  <div class="tab"         id="tab-study"                      >📚 Study</div>
+  <div class="tab"         id="tab-services"                   >🛠 Services</div>
+  <div class="tab"         id="tab-profile"                    >👤 Profile</div>
+  <div class="tab"         id="tab-support"                    >🆘 Support</div>
+</nav>
+
+<!-- MAIN -->
+<main class="content">
+
+  <!-- HOME -->
+  <div class="panel active" id="panel-home">
+    <div class="banner">
+      <div>
+        <h2>Welcome back, Akonga 👋</h2>
+        <p>All campuses are Smokefree &amp; Vape Free</p>
+      </div>
+      <div class="banner-icon">🎓</div>
+    </div>
+
+    <div class="section-label">Quick Access</div>
+    <div class="grid">
+      <div class="tile tile-teal">  <div class="tile-icon">📅</div><div class="tile-label">Events</div></div>
+      <div class="tile tile-blue">  <div class="tile-icon">🖥️</div><div class="tile-label">Moodle</div></div>
+      <div class="tile tile-green"> <div class="tile-icon">G</div> <div class="tile-label">Google Classroom</div></div>
+      <div class="tile tile-orange"><div class="tile-icon">💡</div><div class="tile-label">IT Help</div></div>
+      <div class="tile tile-slate"> <div class="tile-icon">📚</div><div class="tile-label">Library</div></div>
+      <div class="tile tile-purple"><div class="tile-icon">🗣️</div><div class="tile-label">Student Voice</div></div>
+      <div class="tile tile-gold">  <div class="tile-icon">🎁</div><div class="tile-label">Fun &amp; Goodies</div></div>
+      <div class="tile tile-dark">  <div class="tile-icon">♿</div><div class="tile-label">Accessibility</div></div>
+    </div>
+
+    <div class="section-label">Tools</div>
+    <div class="grid">
+      <div class="tile tile-blue">  <span style="font-size:1.4rem;font-weight:800;color:white;">in</span><div class="tile-label">LinkedIn Learning</div></div>
+      <div class="tile tile-orange"><div class="tile-icon">⬡</div> <div class="tile-label">Office 365</div></div>
+      <div class="tile tile-green"> <div class="tile-icon">✅</div><div class="tile-label">My Results</div></div>
+      <div class="tile tile-teal">  <div class="tile-icon">🖨️</div><div class="tile-label">Print Balance</div></div>
+      <div class="tile tile-slate"> <div class="tile-icon">🖨️</div><div class="tile-label">Printing Help</div></div>
+      <div class="tile tile-sos tile-wide">
+        <div class="tile-icon">🆘</div>
+        <div class="tile-text">
+          <div class="tile-label">Emergencies</div>
+          <div class="tile-sub">07 557 8888</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDY -->
+  <div class="panel" id="panel-study">
+    <div class="section-label">Learning Platforms</div>
+    <div class="grid">
+      <div class="tile tile-blue">  <div class="tile-icon">🖥️</div><div class="tile-label">Moodle</div></div>
+      <div class="tile tile-green"> <div class="tile-icon">G</div> <div class="tile-label">Google Classroom</div></div>
+      <div class="tile tile-teal">  <div class="tile-icon">⭐</div><div class="tile-label">Ākonga Success</div></div>
+      <div class="tile tile-slate"> <div class="tile-icon">📚</div><div class="tile-label">Library</div></div>
+      <div class="tile tile-orange"><div class="tile-icon">✅</div><div class="tile-label">My Results</div></div>
+      <div class="tile tile-purple"><div class="tile-icon">📅</div><div class="tile-label">My Timetable</div></div>
+      <div class="tile tile-gold">  <div class="tile-icon">🤖</div><div class="tile-label">AI Tools</div></div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <div class="panel" id="panel-services">
+    <div class="section-label">Campus Services</div>
+    <div class="grid">
+      <div class="tile tile-teal">  <div class="tile-icon">☕</div><div class="tile-label">On Campus Services</div></div>
+      <div class="tile tile-orange"><div class="tile-icon">🖨️</div><div class="tile-label">Print Balance</div></div>
+      <div class="tile tile-slate"> <div class="tile-icon">🖨️</div><div class="tile-label">Printing Help</div></div>
+      <div class="tile tile-green"> <div class="tile-icon">🗺️</div><div class="tile-label">Campus Maps</div></div>
+      <div class="tile tile-gold">  <div class="tile-icon">🍳</div><div class="tile-label">Breakfast Parakuihi</div></div>
+      <div class="tile tile-dark">  <div class="tile-icon">♿</div><div class="tile-label">Accessibility</div></div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="panel" id="panel-profile">
+    <div class="section-label">My Account</div>
+    <div class="grid">
+      <div class="tile tile-teal">  <div class="tile-icon">👤</div><div class="tile-label">Update Personal Details</div></div>
+      <div class="tile tile-blue">  <div class="tile-icon">📧</div><div class="tile-label">My Email</div></div>
+      <div class="tile tile-orange"><div class="tile-icon">🔑</div><div class="tile-label">Password Reset</div></div>
+      <div class="tile tile-dark">  <div class="tile-icon">🔢</div><div class="tile-label">My PIN</div></div>
+      <div class="tile tile-green"> <div class="tile-icon">📊</div><div class="tile-label">Attendance</div></div>
+      <div class="tile tile-slate" style="position:relative;">
+        <div class="tile-icon">⚠️</div>
+        <div class="tile-label">Alerts</div>
+        <div class="badge">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPPORT -->
+  <div class="panel" id="panel-support">
+    <div class="section-label">Get Help</div>
+    <div class="grid">
+      <div class="tile tile-orange"><div class="tile-icon">💻</div><div class="tile-label">IT Help</div></div>
+      <div class="tile tile-teal">  <div class="tile-icon">🗣️</div><div class="tile-label">Student Voice</div></div>
+      <div class="tile tile-blue">  <div class="tile-icon">in</div><div class="tile-label">LinkedIn Learning</div></div>
+      <div class="tile tile-sos tile-wide">
+        <div class="tile-icon">🆘</div>
+        <div class="tile-text">
+          <div class="tile-label">Emergencies</div>
+          <div class="tile-sub">07 557 8888</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMART SEARCH PANEL -->
+  <div id="search-overlay" style="display:none; position:fixed; inset:0; z-index:200; background:#e8edf2; padding:40px 24px; top:56px;">
+    <div style="max-width:900px; margin:0 auto; display:flex; gap:20px;">
+
+      <!-- LEFT -->
+      <div style="width:260px; flex-shrink:0; background:white; border-radius:16px; padding:24px; box-shadow:0 2px 12px rgba(0,0,0,0.08); display:flex; flex-direction:column; gap:18px;">
+        <div style="font-size:1rem; font-weight:700; color:#1e2530;">Search</div>
+
+        <div style="position:relative;">
+          <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#8a92a0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="smartSearchInput" type="text" placeholder="Search…"
+            style="width:100%;padding:8px 12px 8px 32px;border:1.5px solid #e2e6ec;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;color:#1e2530;"
+            oninput="filterSmartResults(this.value)"
+            onkeydown="if(event.key==='Escape') closeSmartSearch()" />
+        </div>
+
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;color:#2d9e5f;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">Suggestions</div>
+          <div class="sp-link" onclick="filterSmartResults('Library Hours')">Library Hours</div>
+          <div class="sp-link" onclick="filterSmartResults('Library Location')">Library Location</div>
+        </div>
+
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;color:#2d9e5f;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">Categories</div>
+          <div class="sp-link" onclick="filterSmartResults('Courses')">Courses</div>
+          <div class="sp-link" onclick="filterSmartResults('Services')">Services</div>
+        </div>
+
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;color:#2d9e5f;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">Recent</div>
+          <div class="sp-link" onclick="filterSmartResults('Timetable')">Timetable</div>
+        </div>
+
+        <button onclick="closeSmartSearch()" style="margin-top:auto;padding:9px;border:1.5px solid #e2e6ec;border-radius:8px;background:white;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.82rem;color:#8a92a0;">← Back to Hub</button>
+      </div>
+
+      <!-- RIGHT: results -->
+      <div style="flex:1; background:white; border-radius:16px; padding:28px; box-shadow:0 2px 12px rgba(0,0,0,0.08); overflow-y:auto; max-height: calc(100vh - 140px);">
+        <div id="sp-heading" style="font-size:1.05rem;font-weight:700;color:#1e2530;margin-bottom:4px;"></div>
+        <div id="sp-count" style="font-size:0.8rem;color:#2d9e5f;font-style:italic;margin-bottom:18px;"></div>
+        <div id="sp-results"></div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ── Search data ──────────────────────────────────────────────
+  const SEARCH_DATA = [
+    { title: 'Library Hours',    desc: '8:00 AM – 8:00 PM',              tags: ['library','hours','open'] },
+    { title: 'Library Location', desc: 'Building B',                     tags: ['library','location','building','where'] },
+    { title: 'Moodle',           desc: 'Access your online courses',     tags: ['moodle','course','online','study'] },
+    { title: 'Google Classroom', desc: 'Google learning platform',       tags: ['google','classroom','course','study'] },
+    { title: 'IT Help',          desc: 'Tech support & IT services',     tags: ['it','help','tech','support','computer'] },
+    { title: 'Print Balance',    desc: 'Check your print credit',        tags: ['print','balance','credit','money'] },
+    { title: 'Campus Maps',      desc: 'Find your way around campus',    tags: ['map','campus','location','building','where'] },
+    { title: 'My Timetable',     desc: 'View your class schedule',       tags: ['timetable','schedule','class','time'] },
+    { title: 'My Results',       desc: 'View your grades & results',     tags: ['results','grades','marks','assessment'] },
+    { title: 'Emergencies',      desc: '07 557 8888',                    tags: ['emergency','sos','help','urgent','call'] },
+    { title: 'Password Reset',   desc: 'Reset your account password',    tags: ['password','reset','login','account'] },
+    { title: 'Attendance',       desc: 'View your attendance record',    tags: ['attendance','absent','present','record'] },
+    { title: 'My Email',         desc: 'Access your student email',      tags: ['email','mail','inbox','message'] },
+    { title: 'Office 365',       desc: 'Word, Excel, Teams & more',      tags: ['office','365','word','excel','teams'] },
+    { title: 'LinkedIn Learning',desc: 'Online skills & training',       tags: ['linkedin','learning','training','skills'] },
+  ];
+
+  // ── Home button / logo ───────────────────────────────────────
+  function goHome() {
+    closeSmartSearch();
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-home').classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-home').classList.add('active');
+  }
+
+  // (switchTab kept for completeness but tabs other than Home are display-only)
+  function switchTab(id, el) {}
+
+  // ── Tile dim filter (while typing) ───────────────────────────
+  function handleSearch(val) {
+    const q = val.toLowerCase().trim();
+    if (!q) { document.querySelectorAll('.tile').forEach(t => t.style.opacity='1'); return; }
+    document.querySelectorAll('.tile').forEach(t => {
+      const label = t.querySelector('.tile-label')?.textContent.toLowerCase() || '';
+      t.style.opacity = label.includes(q) ? '1' : '0.25';
+    });
+  }
+
+  // ── Smart search panel ────────────────────────────────────────
+  function triggerSmartSearch(val) {
+    if (!val.trim()) return;
+    document.getElementById('search-overlay').style.display = 'block';
+    const inp = document.getElementById('smartSearchInput');
+    inp.value = val;
+    filterSmartResults(val);
+    inp.focus();
+  }
+
+  function filterSmartResults(q) {
+    q = q.trim();
+    document.getElementById('smartSearchInput').value = q;
+    const heading = document.getElementById('sp-heading');
+    const countEl = document.getElementById('sp-count');
+    const results = document.getElementById('sp-results');
+
+    if (!q) { heading.textContent=''; countEl.textContent=''; results.innerHTML=''; return; }
+
+    const matches = SEARCH_DATA.filter(item =>
+      item.title.toLowerCase().includes(q.toLowerCase()) ||
+      item.desc.toLowerCase().includes(q.toLowerCase()) ||
+      item.tags.some(t => t.includes(q.toLowerCase()))
+    );
+
+    heading.textContent = `Results for "${q}"`;
+    countEl.textContent = matches.length
+      ? `Results found (${matches.length} item${matches.length>1?'s':''})`
+      : 'No results found';
+
+    const isLibrary = q.toLowerCase().includes('library');
+
+    results.innerHTML = matches.map((item, i) => `
+      <div style="padding:14px 16px;border-radius:10px;margin-bottom:8px;cursor:pointer;
+                  background:${i===0?'#f0faf4':'white'};
+                  border-left:${i===0?'4px solid #2d9e5f':'4px solid transparent'};
+                  transition:background 0.15s;"
+           onmouseover="this.style.background='#f0faf4'"
+           onmouseout="this.style.background='${i===0?'#f0faf4':'white'}'">
+        <div style="font-weight:700;font-size:0.9rem;color:#1e2530;">${item.title}</div>
+        <div style="font-size:0.82rem;color:#8a92a0;margin-top:2px;">${item.desc}</div>
+      </div>
+    `).join('') + (isLibrary ? `
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid #e2e6ec;">
+        <button onclick="openMobileView()"
+          style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+                 background:#1e2530;color:white;border:none;border-radius:10px;
+                 font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:600;
+                 cursor:pointer;transition:background 0.15s;"
+          onmouseover="this.style.background='#3a7bd5'"
+          onmouseout="this.style.background='#1e2530'">
+          📱 View Mobile
+        </button>
+      </div>
+    ` : '');
+  }
+
+  function closeSmartSearch() {
+    document.getElementById('search-overlay').style.display = 'none';
+    document.getElementById('mainSearch').value = '';
+    document.querySelectorAll('.tile').forEach(t => t.style.opacity='1');
+  }
+
+  // ── Mobile view ───────────────────────────────────────────────
+  function openMobileView() {
+    document.getElementById('mobile-overlay').style.display = 'flex';
+    showMobileSearch();
+    renderRecent();
+  }
+
+  function closeMobileView() {
+    document.getElementById('mobile-overlay').style.display = 'none';
+  }
+
+  function showMobileSearch() {
+    document.getElementById('mob-search-screen').style.display = 'flex';
+    document.getElementById('mob-results-screen').style.display = 'none';
+  }
+
+  function showMobileResults(q) {
+    document.getElementById('mob-results-screen').style.display = 'flex';
+    document.getElementById('mob-search-screen').style.display = 'none';
+    document.getElementById('mob-results-title').textContent = 'Results for "' + q + '"';
+    const data = SEARCH_DATA.filter(item =>
+      item.tags.some(t => t.includes(q.toLowerCase())) ||
+      item.title.toLowerCase().includes(q.toLowerCase())
+    );
+    document.getElementById('mob-results-list').innerHTML = data.map(item => `
+      <div style="background:white;border-radius:12px;padding:16px 18px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+        <div style="font-weight:700;font-size:0.9rem;color:#1e2530;margin-bottom:4px;">${item.title}</div>
+        <div style="font-size:0.83rem;color:#8a92a0;">${item.desc}</div>
+      </div>
+    `).join('');
+  }
+
+  let recentSearches = ['Library', 'Assessments', 'Timetable'];
+
+  function renderRecent() {
+    const el = document.getElementById('mob-recent-tags');
+    if (!el) return;
+    el.innerHTML = recentSearches.map(r => `
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;
+             border:1px solid #dde1e8;border-radius:20px;font-size:0.78rem;
+             color:#1e2530;cursor:pointer;background:white;"
+            onclick="showMobileResults('${r.toLowerCase()}')">
+        ${r}
+        <span onclick="event.stopPropagation();removeRecent('${r}')"
+          style="color:#aaa;font-size:1rem;line-height:1;">×</span>
+      </span>
+    `).join('');
+  }
+
+  function removeRecent(r) {
+    recentSearches = recentSearches.filter(x => x !== r);
+    renderRecent();
+  }
+
+  function clearRecent() {
+    recentSearches = [];
+    renderRecent();
+  }
+</script>
+
+<!-- MOBILE OVERLAY -->
+<div id="mobile-overlay" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.55);align-items:center;justify-content:center;flex-direction:column;gap:14px;">
+
+  <!-- Close button ABOVE the phone -->
+  <button onclick="closeMobileView()" style="background:white;border:none;border-radius:24px;padding:8px 20px;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:600;color:#1e2530;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,0.2);">✕ Close Mobile View</button>
+
+  <div style="width:360px;height:660px;background:#f4f5f7;border-radius:36px;box-shadow:0 24px 60px rgba(0,0,0,0.35);overflow:hidden;display:flex;flex-direction:column;position:relative;">
+
+    <!-- SEARCH SCREEN -->
+    <div id="mob-search-screen" style="display:flex;flex-direction:column;height:100%;">
+      <div style="background:white;padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;">
+        <span style="font-size:0.78rem;font-weight:700;color:#1e2530;">[Logo]</span>
+        <span style="font-size:0.88rem;font-weight:700;color:#1e2530;">Smart Search</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e2530" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;padding:16px;">
+        <div style="position:relative;margin-bottom:18px;">
+          <input id="mobSearchInput" type="text" placeholder="Search…"
+            onkeydown="if(event.key==='Enter'&&this.value.trim()){recentSearches.unshift(this.value);renderRecent();showMobileResults(this.value);}"
+            style="width:100%;padding:11px 40px 11px 14px;border:1.5px solid #dde1e8;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;background:white;color:#1e2530;" />
+          <svg style="position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#aaa;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+
+        <div style="font-size:0.72rem;font-weight:700;color:#1a7f7a;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px;">Suggestions</div>
+        <div onclick="showMobileResults('library hours')" style="background:white;border:1px solid #eee;border-radius:10px;padding:13px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:0.88rem;color:#1e2530;font-weight:500;">Library Hours <span style="color:#ccc;">›</span></div>
+        <div onclick="showMobileResults('library location')" style="background:white;border:1px solid #eee;border-radius:10px;padding:13px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:0.88rem;color:#1e2530;font-weight:500;">Library Location <span style="color:#ccc;">›</span></div>
+
+        <div style="font-size:0.72rem;font-weight:700;color:#1a7f7a;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px;">Categories</div>
+        <div style="background:white;border:1px solid #eee;border-radius:10px;padding:13px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;color:#1e2530;font-weight:500;">Courses <span style="color:#ccc;">›</span></div>
+        <div style="background:white;border:1px solid #eee;border-radius:10px;padding:13px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;color:#1e2530;font-weight:500;">Services <span style="color:#ccc;">›</span></div>
+
+        <div style="background:#eef1f8;border-radius:12px;padding:14px 16px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:0.72rem;font-weight:700;color:#1a7f7a;letter-spacing:0.07em;text-transform:uppercase;">Recent Searches</span>
+            <span onclick="clearRecent()" style="font-size:0.75rem;color:#3a7bd5;cursor:pointer;font-weight:600;">Clear all</span>
+          </div>
+          <div id="mob-recent-tags" style="display:flex;flex-wrap:wrap;gap:7px;"></div>
+        </div>
+
+        <div style="background:#eef1f8;border-radius:12px;padding:14px 16px;">
+          <div style="font-size:0.72rem;font-weight:700;color:#1a7f7a;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:12px;">Quick Access</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+            <div style="background:white;border-radius:10px;padding:14px 8px;cursor:pointer;"><div style="font-size:1.2rem;margin-bottom:6px;">📋</div><div style="font-size:0.72rem;font-weight:600;color:#1e2530;">My Assessments</div></div>
+            <div style="background:white;border-radius:10px;padding:14px 8px;cursor:pointer;"><div style="font-size:1.2rem;margin-bottom:6px;">📅</div><div style="font-size:0.72rem;font-weight:600;color:#1e2530;">Calendar</div></div>
+            <div style="background:white;border-radius:10px;padding:14px 8px;cursor:pointer;"><div style="font-size:1.2rem;margin-bottom:6px;">❓</div><div style="font-size:0.72rem;font-weight:600;color:#1e2530;">Help & Support</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:white;border-top:1px solid #eee;padding:10px 0 14px;display:flex;justify-content:space-around;align-items:center;">
+        <div onclick="closeMobileView();goHome();" style="text-align:center;cursor:pointer;"><div style="font-size:1.2rem;">🏠</div><div style="font-size:0.68rem;font-weight:700;color:#1a7f7a;">Home</div></div>
+        <div style="text-align:center;"><div style="font-size:1.2rem;">📅</div><div style="font-size:0.68rem;color:#aaa;">Calendar</div></div>
+        <div style="text-align:center;"><div style="font-size:1.2rem;">⊞</div><div style="font-size:0.68rem;color:#aaa;">All</div></div>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="mob-results-screen" style="display:none;flex-direction:column;height:100%;">
+      <div style="background:white;padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;">
+        <span onclick="showMobileSearch()" style="cursor:pointer;font-size:1.4rem;color:#1e2530;line-height:1;">‹</span>
+        <span id="mob-results-title" style="font-size:0.88rem;font-weight:700;color:#1e2530;"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e2530" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:16px;" id="mob-results-list"></div>
+      <div style="background:white;border-top:1px solid #eee;padding:10px 0 14px;display:flex;justify-content:space-around;align-items:center;">
+        <div onclick="closeMobileView();goHome();" style="text-align:center;cursor:pointer;"><div style="font-size:1.2rem;">🏠</div><div style="font-size:0.68rem;font-weight:700;color:#1a7f7a;">Home</div></div>
+        <div style="text-align:center;"><div style="font-size:1.2rem;">📅</div><div style="font-size:0.68rem;color:#aaa;">Calendar</div></div>
+        <div style="text-align:center;"><div style="font-size:1.2rem;">⊞</div><div style="font-size:0.68rem;color:#aaa;">All</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
